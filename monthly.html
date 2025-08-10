@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dish Recharge App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      padding: 30px;
+      max-width: 700px;
+      width: 100%;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+      text-align: center;
+    }
+     h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    /* Toggle buttons */
+    .toggle-buttons {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    .toggle-buttons button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      margin: 0 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .toggle-buttons button:hover {
+      background-color: #0056b3;
+    }
+    /* Form styles */
+    form input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    form button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 10px;
+      background-color: #007bff;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    form button:hover {
+      background-color: #0056b3;
+    }
+    /* Table styles */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0;
+    }
+    th, td {
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+    button.delete-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      background-color: #dc3545;
+      color: white;
+      cursor: pointer;
+    }
+    button.delete-btn:hover {
+      background-color: #b02a37;
+    }
+    .no-customers {
+      text-align: center;
+      color: #666;
+      margin-top: 20px;
+      font-size: 18px;
+    }
+    /* Hide sections by default */
+    #addCustomerSection, #viewCustomersSection {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Dish Recharge App</h2>
+    <div class="toggle-buttons">
+      <button id="showAdd">Add Customer</button>
+      <button id="showView">View Customers</button>
+    </div>
+
+    <div id="addCustomerSection">
+      <h1>Add Customer</h1>
+      <form id="addCustomerForm">
+        <input type="text" id="customerName" placeholder="Customer Name" required />
+        <input type="text" id="boxNumber" placeholder="Box Number" required />
+        <input type="tel" id="mobile" placeholder="Mobile Number" required pattern="[0-9]{10}" title="Enter 10-digit mobile number" />
+        <input type="number" id="monthlyAmount" placeholder="Monthly Amount (₹)" required min="1" />
+        <button type="submit">Add Customer</button>
+      </form>
+    </div>
+ 
+
+    
+    <div id="viewCustomersSection">
+      <h1>Customer List</h1>
+      <div id="customerList"></div>
+    </div>
+  </div>
+
+<script>
+  const form = document.getElementById('addCustomerForm');
+  const customerListDiv = document.getElementById('customerList');
+  const addSection = document.getElementById('addCustomerSection');
+  const viewSection = document.getElementById('viewCustomersSection');
+  const btnShowAdd = document.getElementById('showAdd');
+  const btnShowView = document.getElementById('showView');
+
+  let monthlycustomers = JSON.parse(localStorage.getItem('monthlyCustomers')) || [];
+
+  // Show add customer form
+  function showAdd() {
+    addSection.style.display = 'block';
+    viewSection.style.display = 'none';
+  }
+
+  // Show customer list
+  function showView() {
+    renderCustomers();
+    addSection.style.display = 'none';
+    viewSection.style.display = 'block';
+  }
+
+  btnShowAdd.addEventListener('click', showAdd);
+  btnShowView.addEventListener('click', showView);
+
+  function renderCustomers() {
+  if (monthlycustomers.length === 0) {
+    customerListDiv.innerHTML = '<p class="no-customers">No customers found.</p>';
+    return;
+  }
+
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Customer Name</th>
+          <th>Box Number</th>
+          <th>Mobile Number</th>
+          <th>Monthly Amount (₹)</th>
+         
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  monthlycustomers.forEach((monthlycustomers, index) => {
+    // Count total payments and sum amount for this customer
+    const payments = JSON.parse(localStorage.getItem('customerPayments')) || {};
+    const customerPayments = payments[monthlycustomers.mobile] || [];
+    const totalPaid = customerPayments.reduce((sum, p) => sum + Number(p.amount), 0);
+
+    html += `
+      <tr>
+        <td>${monthlycustomers.customerName}</td>
+        <td>${monthlycustomers.boxNumber}</td>
+        <td>${monthlycustomers.mobile}</td>
+        <td>${monthlycustomers.monthlyAmount}</td>
+        
+        <td>
+         <button onclick="openPaymentDetails('${monthlycustomers.boxNumber}')" class="delete-btn" style="background:#28a745;">Payment Details</button>
+        </td>
+      </tr>
+      <tr id="paymentRow${index}" style="display:none;">
+        <td colspan="6">
+          <form onsubmit="submitPayment(event, ${index})" style="display:flex; gap:10px; flex-wrap: wrap; align-items:center;">
+            <select name="month" required style="flex:1; min-width: 120px;">
+              <option value="">Month</option>
+              ${[...Array(12).keys()].map(m => `<option value="${m+1}">${new Date(0, m).toLocaleString('default', {month: 'long'})}</option>`).join('')}
+            </select>
+            <select name="year" required style="flex:1; min-width: 100px;">
+              <option value="">Year</option>
+              ${[...Array(6).keys()].map(y => {
+                const year = new Date().getFullYear() + y;
+                return `<option value="${year}">${year}</option>`;
+              }).join('')}
+            </select>
+            <input type="number" name="amount" placeholder="Amount (₹)" min="1" required style="flex:1; min-width: 120px;" />
+            <button type="submit" style="flex:0 0 auto; padding: 8px 15px;">Add</button>
+            <button type="button" onclick="hidePaymentForm(${index})" style="flex:0 0 auto; padding: 8px 15px; background:#ccc;">Cancel</button>
+          </form>
+        </td>
+      </tr>
+    `;
+  });
+
+  html += '</tbody></table>';
+  customerListDiv.innerHTML = html;
+}
+
+
+ function openPaymentDetails(boxNumber) {
+  window.location.href = `payment.html?boxNumber=${encodeURIComponent(boxNumber)}`;
+}
+
+
+function showPaymentForm(index) {
+  document.getElementById(`paymentRow${index}`).style.display = 'table-row';
+}
+
+function hidePaymentForm(index) {
+  document.getElementById(`paymentRow${index}`).style.display = 'none';
+}
+function submitPayment(event, customerIndex) {
+  event.preventDefault();
+  const form = event.target;
+  const month = form.month.value;
+  const year = form.year.value;
+  const amount = Number(form.amount.value);
+
+  if (!month || !year || !amount || amount <= 0) {
+    alert('Please fill all payment details correctly.');
+    return;
+  }
+
+  const monthlycustomers = monthlycustomers[customerIndex];
+  const payments = JSON.parse(localStorage.getItem('customerPayments')) || {};
+
+  if (!payments[monthlycustomers.boxNumber]) payments[monthlycustomers.boxNumber] = [];
+
+  payments[monthlycustomers.boxNumber].push({
+    month,
+    year,
+    amount,
+    date: new Date().toISOString()
+  });
+
+  localStorage.setItem('customerPayments', JSON.stringify(payments));
+
+  alert(`Payment of ₹${amount} added for ${monthlycustomers.customerName}`);
+
+  form.reset();
+  hidePaymentForm(customerIndex);
+  renderCustomers();
+}
+
+  form.addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById('customerName').value.trim();
+  const box = document.getElementById('boxNumber').value.trim();
+  const mobile = document.getElementById('mobile').value.trim();
+  const amount = document.getElementById('monthlyAmount').value;
+
+  if (!name || !box || !mobile || amount <= 0) {
+    alert('Please fill all fields correctly.');
+    return;
+  }
+
+  const mobileRegex = /^[0-9]{10}$/;
+  if (!mobileRegex.test(mobile)) {
+    alert('Please enter a valid 10-digit mobile number.');
+    return;
+  }
+
+  // Check if box number already exists
+  const isDuplicate = monthlycustomers.some(c => c.boxNumber === box);
+  if (isDuplicate) {
+    alert('Box Number already exists! Please use a unique box number.');
+    return;
+  }
+
+  // Add new customer to array
+  monthlycustomers.push({ customerName: name, boxNumber: box, mobile: mobile, monthlyAmount: amount });
+
+  // Save to localStorage
+  localStorage.setItem('monthlyCustomers', JSON.stringify(monthlycustomers));
+
+  // Reset form
+  form.reset();
+
+  alert('Customer added successfully!');
+
+  // Switch to customer list view
+  showView();
+});
+
+
+  // Make deleteCustomer globally accessible for onclick handlers in table
+  // window.deleteCustomer = function(index) {
+  //   if (confirm(`Delete customer "${customers[index].customerName}"?`)) {
+  //     customers.splice(index, 1);
+  //     localStorage.setItem('dishCustomers', JSON.stringify(customers));
+  //     renderCustomers();
+  //   }
+  // };
+
+  // Show add form by default on page load
+  showAdd();
+</script>
+
+</body>
+</html>

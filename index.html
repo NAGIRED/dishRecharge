@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dish Recharge Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      color: #333;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .monthly {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .monthly:hover {
+      background-color: #0056b3;
+    }
+
+    .yearly {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .yearly:hover {
+      background-color: #1e7e34;
+    }
+    .history {
+  background-color: #ffc107;
+  color: #333;
+}
+
+.history:hover {
+  background-color: #e0a800;
+}
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Dish Recharge</h1>
+  <button class="monthly" onclick="location.href='monthly.html'">Monthly Recharge</button>
+  <button class="yearly" onclick="location.href='yearly.html'">Yearly Recharge</button>
+  <button class="history" onclick="location.href='daily-history.html'">Daily Payment History</button>
+
+</div>
+
+</body>
+</html>

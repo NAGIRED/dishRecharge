@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daily Payment History</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f9f9f9;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .entry {
+      background: #fff;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    }
+
+    .entry table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .entry table, .entry th, .entry td {
+      border: 1px solid #ccc;
+    }
+
+    .entry th, .entry td {
+      padding: 8px;
+      text-align: left;
+    }
+
+    .entry th {
+      background-color: #eee;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Daily Payment History</h2>
+  <div id="dailyHistory"></div>
+<button onclick="exportTableToExcel('dailyHistoryTable', 'payments-history')">Export to Excel</button>
+<button onclick="exportToWord('dailyHistory')">Export to Word</button>
+  <script>
+    const customers = JSON.parse(localStorage.getItem("dishCustomers")) || [];
+    const container = document.getElementById("dailyHistory");
+
+    if (customers.length === 0) {
+      container.innerHTML = "<p>No customer data available.</p>";
+    } else {
+      customers.forEach(cust => {
+        const div = document.createElement("div");
+        div.className = "entry";
+        let html = `
+          <strong>Name:</strong> ${cust.name} <br>
+          <strong>Box:</strong> ${cust.box} <br>
+          <strong>Mobile:</strong> ${cust.mobile} <br><br>
+        `;
+
+        const dailyMap = {};
+
+        cust.payments.forEach(p => {
+          const date = p.date;
+          if (!dailyMap[date]) {
+            dailyMap[date] = 0;
+          }
+          dailyMap[date] += p.amount;
+        });
+
+        const sortedDates = Object.keys(dailyMap).sort((a, b) => {
+          const [da, ma, ya] = a.split("/");
+          const [db, mb, yb] = b.split("/");
+          return new Date(`${ya}-${ma}-${da}`) - new Date(`${yb}-${mb}-${db}`);
+        });
+
+        if (sortedDates.length === 0) {
+          html += "<em>No payments recorded.</em>";
+        } else {
+          html += `
+            <table>
+              <tr>
+                <th>Date</th>
+                <th>Paid Amount (₹)</th>
+              </tr>
+          `;
+
+          sortedDates.forEach(date => {
+            html += `
+              <tr>
+                <td>${date}</td>
+                <td>₹${dailyMap[date].toFixed(2)}</td>
+              </tr>
+            `;
+          });
+
+          html += "</table>";
+        }
+
+        div.innerHTML = html;
+        container.appendChild(div);
+      });
+    }
+    function exportTableToExcel(tableId, filename = '') {
+  const tableHTML = document.getElementById(tableId).outerHTML;
+  const uri = 'data:application/vnd.ms-excel;base64,';
+  const base64 = s => window.btoa(unescape(encodeURIComponent(s)));
+  const link = document.createElement('a');
+  link.href = uri + base64(tableHTML);
+  link.download = filename ? filename + '.xls' : 'table.xls';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+function exportToWord(elementId) {
+  const header = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+                 'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+                 'xmlns="http://www.w3.org/TR/REC-html40">';
+  const footer = '</html>';
+  const html = header + document.getElementById(elementId).innerHTML + footer;
+  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'PaymentHistory.doc';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+  </script>
+
+</body>
+</html>

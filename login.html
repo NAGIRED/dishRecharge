@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login/Signup </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f0f0f0;
+      padding: 20px;
+    }
+
+    .app-container {
+      max-width: 400px;
+      margin: auto;
+      background: #fff;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: #007bff;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .switch-link {
+      text-align: center;
+      margin-top: 10px;
+      color: #007bff;
+      cursor: pointer;
+    }
+
+    .message, .error {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .message {
+      color: green;
+    }
+
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <h2 id="formTitle">Sign Up</h2>
+
+  <!-- Signup Form -->
+  <form id="signupForm">
+    <input type="text" id="signupName" placeholder="Full Name" required>
+    <input type="email" id="signupEmail" placeholder="Email" required>
+    <input type="password" id="signupPassword" placeholder="Password" required>
+    <button type="submit">Create Account</button>
+    <div id="signupMessage"></div>
+  </form>
+
+  <!-- Login Form -->
+  <form id="loginForm" style="display: none;">
+    <input type="email" id="loginEmail" placeholder="Email" required>
+    <input type="password" id="loginPassword" placeholder="Password" required>
+    <button type="submit">Log In</button>
+    <div id="loginMessage"></div>
+  </form>
+
+  <div class="switch-link" id="switchLink">Already have an account? Log in</div>
+</div>
+
+<script>
+  // 📦 Get stored users or start empty
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  const signupForm = document.getElementById("signupForm");
+  const loginForm = document.getElementById("loginForm");
+  const switchLink = document.getElementById("switchLink");
+  const formTitle = document.getElementById("formTitle");
+
+  // 🔁 Toggle between forms
+  switchLink.addEventListener("click", () => {
+    const isSignup = signupForm.style.display !== "none";
+    signupForm.style.display = isSignup ? "none" : "block";
+    loginForm.style.display = isSignup ? "block" : "none";
+    switchLink.textContent = isSignup ? "Don't have an account? Sign up" : "Already have an account? Log in";
+    formTitle.textContent = isSignup ? "Log In" : "Sign Up";
+  });
+
+  // ✅ Handle Signup
+  signupForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const name = document.getElementById("signupName").value;
+    const email = document.getElementById("signupEmail").value;
+    const password = document.getElementById("signupPassword").value;
+ 
+     
+    const messageDiv = document.getElementById("signupMessage");
+
+    const exists = users.some(user => user.email === email );
+    if (exists) {
+      messageDiv.textContent = "Email already registered.";
+      messageDiv.className = "error";
+    } else {
+      const newUser = { name, email, password };
+      
+      users.push(newUser);
+      localStorage.setItem("users", JSON.stringify(users)); // 💾 Save to localStorage
+      messageDiv.textContent = "Signup successful!";
+      messageDiv.className = "message";
+      signupForm.reset();
+    }
+  });
+
+  // 🔐 Handle Login
+  loginForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+    const messageDiv = document.getElementById("loginMessage");
+
+    const user = users.find(user => user.email === email && user.password === password);
+    if (user) {
+      messageDiv.textContent = `Welcome, ${user.name}!`;
+      window.location.href="index.html";
+      messageDiv.className = "message";
+    } else {
+      messageDiv.textContent = "Invalid email or password.";
+      messageDiv.className = "error";
+    }
+  });
+</script>
+
+</body>
+</html>
